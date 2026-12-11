@@ -1,5 +1,14 @@
+import { act } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import CrownViewer from './CrownViewer';
 import App from './App';
+
+// Exercise the gallery controls independently of browser GPU and asset loading.
+jest.mock('./CrownViewer', () => jest.fn(() => null));
+
+function currentViewerProps() {
+  return CrownViewer.mock.calls[CrownViewer.mock.calls.length - 1][0];
+}
 
 // jsdom does not implement the native modal dialog methods.
 beforeAll(() => {
@@ -79,36 +88,52 @@ test('opens named project details and restores focus after closing or cancelling
   expect(trigger).toHaveFocus();
 });
 
-test('lets a visitor change the floral operator and displacement', () => {
+test('identifies the artist and crown in the gallery', () => {
   render(<App />);
-  const group = within(screen.getByRole('group', { name: 'Render mode' }));
-  expect(group.getByRole('button', { name: 'Raster' })).toHaveAttribute('aria-pressed', 'true');
-  for (const mode of ['Points', 'Contour', 'Raster']) {
-    fireEvent.click(group.getByRole('button', { name: mode }));
-    expect(group.getByRole('button', { name: mode })).toHaveAttribute('aria-pressed', 'true');
-    expect(group.getAllByRole('button', { pressed: true })).toHaveLength(1);
-  }
-  const strength = screen.getByRole('slider', { name: 'Displacement strength' });
-  fireEvent.change(strength, { target: { value: '82' } });
-  expect(strength).toHaveValue('82');
-  expect(strength).toHaveAttribute('aria-valuetext', '82 percent');
+  const gallery = within(screen.getByRole('region', { name: 'Darsan Qi' }));
+  expect(gallery.getByRole('heading', { level: 1, name: 'Darsan Qi' })).toBeVisible();
+  expect(gallery.getByRole('heading', { name: 'Monkey King crown' })).toBeVisible();
+  expect(gallery.getByRole('link', { name: /view projects/i })).toHaveAttribute(
+    'href',
+    '#projects',
+  );
 });
 
-test('pauses and resumes the animation', () => {
+test('pauses and resumes rotation on the crown viewer', () => {
   render(<App />);
-  const hero = screen.getByRole('region', { name: /darsan qi/i });
-  fireEvent.click(screen.getByRole('button', { name: 'Pause motion' }));
-  expect(hero).toHaveClass('paused');
-  fireEvent.click(screen.getByRole('button', { name: 'Play motion' }));
-  expect(hero).not.toHaveClass('paused');
-  expect(screen.getByRole('button', { name: 'Pause motion' })).toBeVisible();
+  act(() => currentViewerProps().onStatusChange('ready'));
+  expect(currentViewerProps().playing).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Pause rotation' }));
+  expect(currentViewerProps().playing).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: 'Play rotation' }));
+  expect(currentViewerProps().playing).toBe(true);
+  expect(screen.getByRole('button', { name: 'Pause rotation' })).toBeEnabled();
 });
 
-test('starts paused when visitors prefer reduced motion', () => {
+test('starts with a stationary crown when visitors prefer reduced motion', () => {
   setReducedMotion(true);
   render(<App />);
-  expect(screen.getByRole('region', { name: /darsan qi/i })).toHaveClass('paused');
-  expect(screen.getByRole('button', { name: 'Play motion' })).toBeVisible();
+  act(() => currentViewerProps().onStatusChange('ready'));
+  expect(currentViewerProps().playing).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: 'Play rotation' }));
+  expect(currentViewerProps().playing).toBe(true);
+});
+
+test('offers manual playback when the browser blocks autoplay', () => {
+  render(<App />);
+  act(() => currentViewerProps().onStatusChange('blocked'));
+  expect(currentViewerProps().playing).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: 'Play rotation' }));
+  expect(currentViewerProps().playing).toBe(true);
+});
+
+test('identifies the still view when the interactive crown is unavailable', () => {
+  render(<App />);
+  act(() => currentViewerProps().onStatusChange('poster'));
+  expect(screen.getByRole('button', { name: 'Still view' })).toBeDisabled();
+  expect(
+    screen.queryByRole('button', { name: /play rotation|pause rotation/i }),
+  ).not.toBeInTheDocument();
 });
 
 test.each([

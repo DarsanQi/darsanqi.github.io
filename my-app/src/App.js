@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import FloralStudy from './FloralStudy';
+import CrownViewer from './CrownViewer';
+import TorontoClock from './TorontoClock';
 import { projects, industry, university } from './portfolioData';
 import './portfolio.css';
 import './portfolioSections.css';
@@ -8,11 +9,7 @@ const publicAssets = process.env.PUBLIC_URL + '/assets/portfolio/';
 const email = 'darsan.qi@mail.utoronto.ca';
 const github = 'https://github.com/DarsanQi';
 const linkedin = 'https://www.linkedin.com/in/darsan-qi/';
-const nav = [
-  ['Work', 'projects'],
-  ['Experience', 'experience'],
-  ['About', 'about'],
-];
+const nav = ['projects', 'experience', 'about', 'contact'];
 const oldPages = {
   '/': 'top',
   '/about': 'about',
@@ -22,13 +19,6 @@ const oldPages = {
 };
 
 const iconPaths = {
-  mail: (
-    <>
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="m4 7 8 6 8-6" />
-    </>
-  ),
-  menu: <path d="M3 7h18M3 12h18M3 17h18" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
@@ -60,70 +50,66 @@ function Icon({ name, size = 18 }) {
 
 function Mark() {
   return (
-    <svg className="brand-mark" width="59" height="32" viewBox="0 0 76 40" aria-hidden="true">
+    <svg
+      className="brand-mark"
+      width="48"
+      height="48"
+      viewBox="0 0 52 52"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="M26 3 48 25 26 48 4 26Z" stroke="currentColor" strokeWidth="1.75" />
       <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M9 3h21l9 9-5 14-11 9H0L9 3Zm7 8-5 16h10l6-5 2-7-4-4h-9ZM49 3h21l6 8-6 17-7 5 3 6H55l-2-4H38l-4-8 6-17 9-7Zm3 8-5 4-4 11 2 1h7l-1-5h8l2 3 3-2 4-11-1-1H52Z"
+        d="m9 30 4 4 10-10L14 15v10m29 5-4 4-10-10 9-9v10"
+        stroke="currentColor"
+        strokeWidth="4"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
       />
-      <path d="m0 38 25-2-1 3H0Z" fill="#ff3444" />
+    </svg>
+  );
+}
+
+function Wordmark() {
+  return (
+    <svg className="wordmark" viewBox="0 0 266 48" fill="none" aria-hidden="true">
+      <g
+        transform="matrix(1 0 -.16 1 7 0)"
+        stroke="currentColor"
+        strokeWidth="3.15"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M4 6h14c11 0 15 5 15 14s-5 16-16 16H4V6Z" />
+        <path d="M38 36 54 6h3l13 30M44 25h20" />
+        <path d="M77 36V6h17c7 0 11 3 11 8s-4 8-11 8H78m14 0 14 14" />
+        <path d="M141 9c-4-3-8-4-14-4-8 0-14 3-14 9 0 10 29 3 29 14 0 5-6 9-15 9-7 0-12-2-16-6" />
+        <path d="m148 36 16-30h3l13 30m-26-11h20" />
+        <path d="M187 36V6l25 30V6" />
+        <path d="M251 21c0 10-5 16-14 16s-14-6-14-16 5-16 14-16 14 6 14 16Zm-13 7 12 13" />
+        <path d="M259 6v30" />
+      </g>
     </svg>
   );
 }
 
 function Header() {
-  const [open, setOpen] = useState(false);
-  const toggle = useRef(null);
-  useEffect(() => {
-    if (!open) return;
-    const escape = (e) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        toggle.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', escape);
-    return () => window.removeEventListener('keydown', escape);
-  }, [open]);
   return (
     <header className="masthead">
-      <div className="wrap nav-inner">
-        <a
-          className="brand"
-          href="#top"
-          aria-label="Darsan Qi, home"
-          onClick={() => setOpen(false)}
-        >
-          <Mark />
-          <span className="brand-caption">Portfolio</span>
+      <div className="masthead-info">
+        <a href="#top" aria-label="Darsan Qi, home">
+          Darsan Qi
         </a>
-        <nav
-          id="main-nav"
-          className={'main-nav' + (open ? ' open' : '')}
-          aria-label="Main navigation"
-        >
-          {nav.map(([title, id]) => (
-            <a key={id} href={'#' + id} onClick={() => setOpen(false)}>
-              {title}
-            </a>
-          ))}
-        </nav>
-        <a className="contact-button" href="#contact" onClick={() => setOpen(false)}>
-          <Icon name="mail" size={16} />
-          Contact
-        </a>
-        <button
-          type="button"
-          className="mobile-menu"
-          aria-controls="main-nav"
-          aria-expanded={open}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          ref={toggle}
-          onClick={() => setOpen(!open)}
-        >
-          <Icon name={open ? 'close' : 'menu'} />
-        </button>
+        <span>personal portfolio</span>
+        <span>Toronto, Canada</span>
       </div>
+      <nav className="main-nav" aria-label="Main navigation">
+        {nav.map((id) => (
+          <a key={id} href={'#' + id}>
+            {id}
+          </a>
+        ))}
+      </nav>
     </header>
   );
 }
@@ -137,42 +123,65 @@ function useMotion() {
     media?.addEventListener?.('change', change);
     return () => media?.removeEventListener?.('change', change);
   }, []);
-  return [playing, () => setPlaying((value) => !value)];
+  return [playing, setPlaying];
 }
 
 function Hero() {
-  const [playing, toggleMotion] = useMotion();
+  const [playing, setPlaying] = useMotion();
+  const [status, setStatus] = useState('loading');
+  function updateViewerStatus(next) {
+    setStatus(next);
+    if (next === 'blocked') setPlaying(false);
+  }
 
   return (
-    <section className={'hero' + (playing ? '' : ' paused')} aria-labelledby="intro-title">
-      <div className="hero-mesh" aria-hidden="true" />
-      <div className="wrap hero-inner">
-        <div className="intro">
-          <p className="intro-kicker">
-            <span aria-hidden="true" />
-            Engineering &amp; creative code
-          </p>
+    <section className="hero" aria-labelledby="intro-title">
+      <div className="gallery">
+        <div className="identity">
           <h1 id="intro-title" aria-label="Darsan Qi">
-            <span>Darsan</span>
-            <span className="name-end">
-              Qi<span className="name-period">.</span>
-              <i className="cut-marks" aria-hidden="true" />
-            </span>
+            <Mark />
+            <Wordmark />
           </h1>
-          <p className="intro-copy">
-            I’m a computer engineering student at the University of Toronto. I build interactive
-            tools, experimental hardware, and software for game night.
-          </p>
-          <div className="intro-actions">
-            <a className="poster-button" href="#projects">
-              <span>Explore projects</span>
-            </a>
-            <a className="experience-link" href="#experience">
-              View experience
-            </a>
-          </div>
+          <p>Computer engineering, software &amp; objects.</p>
+          <a className="index-link" href="#projects">
+            view projects
+          </a>
         </div>
-        <FloralStudy playing={playing} toggleMotion={toggleMotion} />
+        <div className="crown-stage">
+          <CrownViewer playing={playing} onStatusChange={updateViewerStatus} />
+          <span className="vertical-title" lang="zh-Hant" aria-label="Sun Wukong">
+            孫悟空
+          </span>
+        </div>
+      </div>
+      <div className="gallery-legend">
+        <TorontoClock />
+        <div className="object-legend">
+          <div className="object-title">
+            <span className="object-symbol" aria-hidden="true">
+              ◈
+            </span>
+            <div>
+              <h2>Monkey King crown</h2>
+              <p>Blender model{status === 'ready' && ' · drag to rotate'}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="motion-button"
+            disabled={status === 'poster'}
+            onClick={() => setPlaying((value) => !value)}
+            aria-label={
+              status === 'poster' ? 'Still view' : playing ? 'Pause rotation' : 'Play rotation'
+            }
+          >
+            <span
+              aria-hidden="true"
+              className={playing && status !== 'poster' ? 'pause-glyph' : 'play-glyph'}
+            />
+            {status === 'poster' ? 'still view' : playing ? 'pause' : 'rotate'}
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -249,9 +258,7 @@ function Projects() {
       <div className="wrap">
         <div className="section-heading">
           <div>
-            <h2 id="projects-title">
-              Selected projects<span className="accent">.</span>
-            </h2>
+            <h2 id="projects-title">Selected projects</h2>
           </div>
           <div className="filters" role="group" aria-label="Filter projects">
             {['All', 'Hardware', 'Software'].map((f) => (
@@ -347,9 +354,7 @@ function Experience() {
   return (
     <section id="experience" className="experience block" aria-labelledby="experience-title">
       <div className="wrap">
-        <h2 id="experience-title">
-          Experience<span className="accent">.</span>
-        </h2>
+        <h2 id="experience-title">Experience</h2>
         <h3 className="list-name">Industry</h3>
         <ExperienceList entries={industry} />
         <h3 className="list-name">University &amp; leadership</h3>
@@ -361,19 +366,10 @@ function Experience() {
 
 function About() {
   return (
-    <section
-      id="about"
-      className="about block"
-      aria-labelledby="about-title"
-      style={{
-        '--about-flowers': 'url("' + process.env.PUBLIC_URL + '/assets/portfolio/blossom.webp")',
-      }}
-    >
+    <section id="about" className="about block" aria-labelledby="about-title">
       <div className="wrap about-grid">
         <div>
-          <h2 id="about-title">
-            About me<span className="accent">.</span>
-          </h2>
+          <h2 id="about-title">About me</h2>
         </div>
         <div className="about-copy">
           <p>
@@ -382,9 +378,9 @@ function About() {
             wrist.
           </p>
           <p>
-            Game night led to another project, Proxy Cat, where friends can draft cards and play
-            Magic online. The floral study on this page borrows from TouchDesigner. You can bend the
-            petals with your cursor or redraw the flower as points and contours.
+            Game night led to Proxy Cat, a tabletop where friends can draft cards and play Magic
+            online. My other projects move between code, physical controls, and objects designed in
+            Blender.
           </p>
           <div className="education">
             <Icon name="book" size={23} />
@@ -409,9 +405,7 @@ function Contact() {
       <div className="wrap">
         <div className="footer-main">
           <div>
-            <h2>
-              Get in touch<span className="accent">.</span>
-            </h2>
+            <h2>Get in touch</h2>
           </div>
           <div className="footer-links">
             <a className="email-link" href={'mailto:' + email}>
@@ -426,6 +420,7 @@ function Contact() {
         <div className="footer-bottom">
           <a href="#top" className="brand" aria-label="Darsan Qi, home">
             <Mark />
+            <span>Darsan Qi</span>
           </a>
           <a href="#top">Back to top</a>
         </div>

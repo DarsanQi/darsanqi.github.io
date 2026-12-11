@@ -1,0 +1,75 @@
+.crown-viewer {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1.6;
+  background: transparent;
+}
+
+.crown-viewer > img,
+.crown-viewer > video,
+.crown-viewer > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.crown-viewer > video {
+  object-fit: contain;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.crown-viewer > video.crown-video-visible {
+  visibility: visible;
+}
+
+.crown-viewer > img {
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.crown-viewer > canvas {
+  visibility: hidden;
+}
+
+.crown-live > img {
+  opacity: 0;
+}
+
+.crown-shadow {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+.crown-shadow canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: blur(clamp(3px, 0.65vw, 9px));
+  opacity: 0.2;
+}
+
+.crown-live > .crown-shadow {
+  display: block;
+}
+
+.crown-live > canvas {
+  visibility: visible;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+
+.crown-live > canvas.crown-dragging {
+  cursor: grabbing;
+}
+
+.crown-live > canvas:focus-visible {
+  outline: 1px dashed #777;
+  outline-offset: -4px;
+}
