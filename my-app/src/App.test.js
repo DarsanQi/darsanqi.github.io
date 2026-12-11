@@ -1,14 +1,8 @@
-import { act } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import CrownViewer from './CrownViewer';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from './App';
 
-// Exercise the gallery controls independently of browser GPU and asset loading.
-jest.mock('./CrownViewer', () => jest.fn(() => null));
-
-function currentViewerProps() {
-  return CrownViewer.mock.calls[CrownViewer.mock.calls.length - 1][0];
-}
+// CrownViewer.test.js exercises the artwork independently of page navigation.
+jest.mock('./CrownViewer', () => () => null);
 
 // jsdom does not implement the native modal dialog methods.
 beforeAll(() => {
@@ -23,21 +17,58 @@ beforeAll(() => {
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/');
-  setReducedMotion(false);
-  Element.prototype.scrollIntoView = jest.fn();
+  window.scrollTo = jest.fn();
 });
 
-function setReducedMotion(reduced) {
-  window.matchMedia = (query) => ({
-    media: query,
-    matches: reduced && query === '(prefers-reduced-motion: reduce)',
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
-  });
+function renderPage(hash = '') {
+  window.history.replaceState(null, '', '/' + hash);
+  return render(<App />);
 }
 
+const sections = [
+  ['projects', /selected projects/i, '#/projects'],
+  ['experience', /^experience/i, '#/background'],
+  ['about', /about me/i, '#/about'],
+  ['contact', /get in touch/i, '#/contact'],
+];
+
+test.each(['', '#top', '#/'])('shows the four landing links at "%s"', (hash) => {
+  renderPage(hash);
+  const nav = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+  expect(screen.getByRole('main', { name: 'Monkey King crown' })).toBeVisible();
+  expect(screen.getAllByRole('link')).toHaveLength(4);
+  for (const [section, heading] of sections) {
+    expect(nav.getByRole('link', { name: section })).toHaveAttribute('href', '#' + section);
+    expect(screen.queryByRole('heading', { name: heading })).not.toBeInTheDocument();
+  }
+});
+
+test.each(sections)(
+  'opens %s from the landing page and returns to the crown',
+  async (section, heading) => {
+    renderPage();
+    fireEvent.click(screen.getByRole('link', { name: section }));
+    expect(await screen.findByRole('heading', { name: heading })).toBeVisible();
+    expect(screen.getByRole('main', { name: section })).toHaveFocus();
+    const back = screen.getByRole('link', { name: /back to crown/i });
+    expect(back).toHaveAttribute('href', '#top');
+    fireEvent.click(back);
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: heading })).not.toBeInTheDocument(),
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(4);
+    expect(screen.getByRole('link', { name: section })).toHaveFocus();
+  },
+);
+
+test.each(sections)('opens the original %s URL', (_section, heading, legacyHash) => {
+  renderPage(legacyHash);
+  expect(screen.getByRole('heading', { name: heading })).toBeVisible();
+  expect(screen.getByRole('link', { name: /back to crown/i })).toBeVisible();
+});
+
 test('shows all three industry positions', () => {
-  render(<App />);
+  renderPage('#experience');
   const experience = within(screen.getByRole('region', { name: /experience/i }));
   expect(experience.getByText(/ASIC Verification/i)).toBeVisible();
   expect(experience.getByText(/Business Applications Intern/i)).toBeVisible();
@@ -45,7 +76,7 @@ test('shows all three industry positions', () => {
 });
 
 test('filters selected projects by discipline and expands the full project list', () => {
-  render(<App />);
+  renderPage('#projects');
   const projects = within(screen.getByRole('region', { name: /selected projects/i }));
   const proxyCat = () => projects.queryByRole('heading', { name: /proxy cat/i });
   const cpu = () => projects.queryByRole('heading', { name: /8-bit cpu/i });
@@ -66,7 +97,7 @@ test('filters selected projects by discipline and expands the full project list'
 });
 
 test('opens named project details and restores focus after closing or cancelling', () => {
-  render(<App />);
+  renderPage('#projects');
   const projects = within(screen.getByRole('region', { name: /selected projects/i }));
   const trigger = projects.getByRole('button', { name: /proxy cat/i });
   expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
@@ -86,66 +117,4 @@ test('opens named project details and restores focus after closing or cancelling
   fireEvent(reopened, new Event('cancel'));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(trigger).toHaveFocus();
-});
-
-test('identifies the artist and crown in the gallery', () => {
-  render(<App />);
-  const gallery = within(screen.getByRole('region', { name: 'Darsan Qi' }));
-  expect(gallery.getByRole('heading', { level: 1, name: 'Darsan Qi' })).toBeVisible();
-  expect(gallery.getByRole('heading', { name: 'Monkey King crown' })).toBeVisible();
-  expect(gallery.getByRole('link', { name: /view projects/i })).toHaveAttribute(
-    'href',
-    '#projects',
-  );
-});
-
-test('pauses and resumes rotation on the crown viewer', () => {
-  render(<App />);
-  act(() => currentViewerProps().onStatusChange('ready'));
-  expect(currentViewerProps().playing).toBe(true);
-  fireEvent.click(screen.getByRole('button', { name: 'Pause rotation' }));
-  expect(currentViewerProps().playing).toBe(false);
-  fireEvent.click(screen.getByRole('button', { name: 'Play rotation' }));
-  expect(currentViewerProps().playing).toBe(true);
-  expect(screen.getByRole('button', { name: 'Pause rotation' })).toBeEnabled();
-});
-
-test('starts with a stationary crown when visitors prefer reduced motion', () => {
-  setReducedMotion(true);
-  render(<App />);
-  act(() => currentViewerProps().onStatusChange('ready'));
-  expect(currentViewerProps().playing).toBe(false);
-  fireEvent.click(screen.getByRole('button', { name: 'Play rotation' }));
-  expect(currentViewerProps().playing).toBe(true);
-});
-
-test('offers manual playback when the browser blocks autoplay', () => {
-  render(<App />);
-  act(() => currentViewerProps().onStatusChange('blocked'));
-  expect(currentViewerProps().playing).toBe(false);
-  fireEvent.click(screen.getByRole('button', { name: 'Play rotation' }));
-  expect(currentViewerProps().playing).toBe(true);
-});
-
-test('identifies the still view when the interactive crown is unavailable', () => {
-  render(<App />);
-  act(() => currentViewerProps().onStatusChange('poster'));
-  expect(screen.getByRole('button', { name: 'Still view' })).toBeDisabled();
-  expect(
-    screen.queryByRole('button', { name: /play rotation|pause rotation/i }),
-  ).not.toBeInTheDocument();
-});
-
-test.each([
-  ['#/', '#top'],
-  ['#/background', '#experience'],
-  ['#/projects', '#projects'],
-  ['#/about', '#about'],
-  ['#/contact', '#contact'],
-])('opens legacy link %s at section %s', (legacyHash, sectionHash) => {
-  window.history.replaceState(null, '', legacyHash);
-  render(<App />);
-  expect(Element.prototype.scrollIntoView.mock.instances).toContainEqual(
-    expect.objectContaining({ id: sectionHash.slice(1) }),
-  );
 });

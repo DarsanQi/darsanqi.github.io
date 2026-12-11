@@ -9,12 +9,12 @@ npm start
 
 ## Editing the draft
 
-- `src/portfolioData.js` contains the projects, work history, and university roles. The first three projects appear on the landing page.
+- `src/portfolioData.js` contains the projects, work history, and university roles. The projects view opens with three featured projects.
 - `public/assets/portfolio/` holds the project images. Each project’s `image` field matches its WebP filename without the extension.
-- `src/App.js` contains the introduction, education, contact links, and page sections.
-- `src/portfolio.css` and `src/portfolioSections.css` style the header, introduction, and lower sections.
-- `src/CrownViewer.js` renders the Blender crown in WebGL. Visitors can pause the turntable or drag the model. The viewer starts paused for reduced-motion preferences. The mesh, still, and video fallback are in `public/assets/crown/`.
-- The editable source is `../designs/geometric-crown/Geometric Crown.blend`. With Blender 5.1 on your PATH, run the following from `my-app` after a geometry edit to refresh the interactive mesh. The WebP still and MP4 turntable are separate renders of the same design.
+- `src/App.js` handles the four section links and their hash URLs. The landing page fits the viewport. Each section opens separately and its content scrolls as needed.
+- `src/portfolio.css` styles the landing page and navigation. `src/portfolioSections.css` styles the four inner views.
+- `src/asciiCrown.js` controls the three-axis rotation, lighting, and character palette. `src/CrownViewer.js` draws its rows on the canvas. Click or tap the artwork to pause and resume it. Visitors who prefer reduced motion first see a stationary crown. The mesh and static ASCII artwork are in `public/assets/crown/`.
+- The editable source is `../designs/geometric-crown/Geometric Crown.blend`. With Blender 5.1 on your PATH, run the following from `my-app` after a geometry edit to refresh the mesh.
 
 ```sh
 blender -b "../designs/geometric-crown/Geometric Crown.blend" --python-exit-code 1 --python ../designs/geometric-crown/export_mesh.py

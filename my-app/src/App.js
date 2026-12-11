@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import CrownViewer from './CrownViewer';
-import TorontoClock from './TorontoClock';
 import { projects, industry, university } from './portfolioData';
 import './portfolio.css';
 import './portfolioSections.css';
@@ -45,145 +44,6 @@ function Icon({ name, size = 18 }) {
     >
       {iconPaths[name]}
     </svg>
-  );
-}
-
-function Mark() {
-  return (
-    <svg
-      className="brand-mark"
-      width="48"
-      height="48"
-      viewBox="0 0 52 52"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path d="M26 3 48 25 26 48 4 26Z" stroke="currentColor" strokeWidth="1.75" />
-      <path
-        d="m9 30 4 4 10-10L14 15v10m29 5-4 4-10-10 9-9v10"
-        stroke="currentColor"
-        strokeWidth="4"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-    </svg>
-  );
-}
-
-function Wordmark() {
-  return (
-    <svg className="wordmark" viewBox="0 0 266 48" fill="none" aria-hidden="true">
-      <g
-        transform="matrix(1 0 -.16 1 7 0)"
-        stroke="currentColor"
-        strokeWidth="3.15"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M4 6h14c11 0 15 5 15 14s-5 16-16 16H4V6Z" />
-        <path d="M38 36 54 6h3l13 30M44 25h20" />
-        <path d="M77 36V6h17c7 0 11 3 11 8s-4 8-11 8H78m14 0 14 14" />
-        <path d="M141 9c-4-3-8-4-14-4-8 0-14 3-14 9 0 10 29 3 29 14 0 5-6 9-15 9-7 0-12-2-16-6" />
-        <path d="m148 36 16-30h3l13 30m-26-11h20" />
-        <path d="M187 36V6l25 30V6" />
-        <path d="M251 21c0 10-5 16-14 16s-14-6-14-16 5-16 14-16 14 6 14 16Zm-13 7 12 13" />
-        <path d="M259 6v30" />
-      </g>
-    </svg>
-  );
-}
-
-function Header() {
-  return (
-    <header className="masthead">
-      <div className="masthead-info">
-        <a href="#top" aria-label="Darsan Qi, home">
-          Darsan Qi
-        </a>
-        <span>personal portfolio</span>
-        <span>Toronto, Canada</span>
-      </div>
-      <nav className="main-nav" aria-label="Main navigation">
-        {nav.map((id) => (
-          <a key={id} href={'#' + id}>
-            {id}
-          </a>
-        ))}
-      </nav>
-    </header>
-  );
-}
-
-function useMotion() {
-  const query = '(prefers-reduced-motion: reduce)';
-  const [playing, setPlaying] = useState(() => !window.matchMedia?.(query)?.matches);
-  useEffect(() => {
-    const media = window.matchMedia?.(query);
-    const change = (e) => setPlaying(!e.matches);
-    media?.addEventListener?.('change', change);
-    return () => media?.removeEventListener?.('change', change);
-  }, []);
-  return [playing, setPlaying];
-}
-
-function Hero() {
-  const [playing, setPlaying] = useMotion();
-  const [status, setStatus] = useState('loading');
-  function updateViewerStatus(next) {
-    setStatus(next);
-    if (next === 'blocked') setPlaying(false);
-  }
-
-  return (
-    <section className="hero" aria-labelledby="intro-title">
-      <div className="gallery">
-        <div className="identity">
-          <h1 id="intro-title" aria-label="Darsan Qi">
-            <Mark />
-            <Wordmark />
-          </h1>
-          <p>Computer engineering, software &amp; objects.</p>
-          <a className="index-link" href="#projects">
-            view projects
-          </a>
-        </div>
-        <div className="crown-stage">
-          <CrownViewer playing={playing} onStatusChange={updateViewerStatus} />
-          <span className="vertical-title" lang="zh-Hant" aria-label="Sun Wukong">
-            孫悟空
-          </span>
-        </div>
-      </div>
-      <div className="gallery-legend">
-        <TorontoClock />
-        <div className="object-legend">
-          <div className="object-title">
-            <span className="object-symbol" aria-hidden="true">
-              ◈
-            </span>
-            <div>
-              <h2>Monkey King crown</h2>
-              <p>Blender model{status === 'ready' && ' · drag to rotate'}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="motion-button"
-            disabled={status === 'poster'}
-            onClick={() => setPlaying((value) => !value)}
-            aria-label={
-              status === 'poster' ? 'Still view' : playing ? 'Pause rotation' : 'Play rotation'
-            }
-          >
-            <span
-              aria-hidden="true"
-              className={playing && status !== 'poster' ? 'pause-glyph' : 'play-glyph'}
-            />
-            {status === 'poster' ? 'still view' : playing ? 'pause' : 'rotate'}
-          </button>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -258,7 +118,7 @@ function Projects() {
       <div className="wrap">
         <div className="section-heading">
           <div>
-            <h2 id="projects-title">Selected projects</h2>
+            <h1 id="projects-title">Selected projects</h1>
           </div>
           <div className="filters" role="group" aria-label="Filter projects">
             {['All', 'Hardware', 'Software'].map((f) => (
@@ -289,7 +149,7 @@ function Projects() {
               />
               <div className="card-copy">
                 <p className="category">{p.category}</p>
-                <h3>
+                <h2>
                   <button
                     className="card-trigger"
                     type="button"
@@ -301,7 +161,7 @@ function Projects() {
                       <Icon name="plus" size={15} />
                     </span>
                   </button>
-                </h3>
+                </h2>
                 <p className="card-summary">{p.summary}</p>
                 <Tags values={p.tags} />
               </div>
@@ -354,10 +214,10 @@ function Experience() {
   return (
     <section id="experience" className="experience block" aria-labelledby="experience-title">
       <div className="wrap">
-        <h2 id="experience-title">Experience</h2>
-        <h3 className="list-name">Industry</h3>
+        <h1 id="experience-title">Experience</h1>
+        <h2 className="list-name">Industry</h2>
         <ExperienceList entries={industry} />
-        <h3 className="list-name">University &amp; leadership</h3>
+        <h2 className="list-name">University &amp; leadership</h2>
         <ExperienceList entries={university} />
       </div>
     </section>
@@ -369,7 +229,7 @@ function About() {
     <section id="about" className="about block" aria-labelledby="about-title">
       <div className="wrap about-grid">
         <div>
-          <h2 id="about-title">About me</h2>
+          <h1 id="about-title">About me</h1>
         </div>
         <div className="about-copy">
           <p>
@@ -401,11 +261,11 @@ function About() {
 
 function Contact() {
   return (
-    <footer id="contact">
+    <section id="contact" aria-labelledby="contact-title">
       <div className="wrap">
         <div className="footer-main">
           <div>
-            <h2>Get in touch</h2>
+            <h1 id="contact-title">Get in touch</h1>
           </div>
           <div className="footer-links">
             <a className="email-link" href={'mailto:' + email}>
@@ -417,42 +277,76 @@ function Contact() {
             </div>
           </div>
         </div>
-        <div className="footer-bottom">
-          <a href="#top" className="brand" aria-label="Darsan Qi, home">
-            <Mark />
-            <span>Darsan Qi</span>
-          </a>
-          <a href="#top">Back to top</a>
-        </div>
       </div>
-    </footer>
+    </section>
   );
 }
 
+const views = {
+  projects: Projects,
+  experience: Experience,
+  about: About,
+  contact: Contact,
+};
+
+function currentPage() {
+  const hash = window.location.hash.slice(1);
+  const route = oldPages[hash] || hash;
+  return nav.includes(route) ? route : 'top';
+}
+
 export default function App() {
+  const [page, setPage] = useState(currentPage);
+  const previousPage = useRef(page);
+  const navigation = useRef(null);
+  const main = useRef(null);
+  const home = page === 'top';
+  const View = home ? CrownViewer : views[page];
+
   useEffect(() => {
-    const goToHash = () => {
-      const hash = window.location.hash.slice(1);
-      const target = oldPages[hash] || hash;
-      if (target) document.getElementById(target)?.scrollIntoView?.();
-    };
-    goToHash();
-    window.addEventListener('hashchange', goToHash);
-    return () => window.removeEventListener('hashchange', goToHash);
+    const navigate = () => setPage(currentPage());
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
   }, []);
+
+  useEffect(() => {
+    document.title = home
+      ? 'Darsan Qi — Portfolio'
+      : page[0].toUpperCase() + page.slice(1) + ' — Darsan Qi';
+    if (previousPage.current === page) return;
+    if (home) {
+      navigation.current.querySelector('a[href="#' + previousPage.current + '"]')?.focus();
+    } else {
+      main.current.focus({ preventScroll: true });
+    }
+    previousPage.current = page;
+  }, [home, page]);
+
   return (
-    <div id="top">
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
-      <Header />
-      <main id="main">
-        <Hero />
-        <Projects />
-        <Experience />
-        <About />
+    <div className={'portfolio-shell ' + (home ? 'landing' : 'section-view')}>
+      <aside className="sidebar">
+        {!home && (
+          <a className="home-link" href="#top">
+            <span aria-hidden="true">←</span> Back to crown
+          </a>
+        )}
+        <nav className="section-nav" aria-label="Main navigation" ref={navigation}>
+          {nav.map((id) => (
+            <a key={id} href={'#' + id} aria-current={page === id ? 'page' : undefined}>
+              {id}
+            </a>
+          ))}
+        </nav>
+      </aside>
+      <main
+        key={page}
+        ref={main}
+        tabIndex={-1}
+        aria-label={home ? 'Monkey King crown' : page}
+        className={home ? 'crown-stage' : 'page-content'}
+      >
+        <View />
       </main>
-      <Contact />
     </div>
   );
 }

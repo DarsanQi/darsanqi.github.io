@@ -14,21 +14,14 @@
 
 .projects,
 .experience,
-.about,
-#contact {
-  border-top: 1px solid var(--section-rule);
-}
-
-.projects,
-.experience,
 .about {
   padding-block: clamp(3.5rem, 6.9vw, 7.6rem);
 }
 
-.projects h2,
-.experience h2,
-.about h2,
-#contact h2,
+.projects h1,
+.experience h1,
+.about h1,
+#contact h1,
 .project-dialog h2 {
   margin: 0;
   font-family: var(--display-font);
@@ -64,7 +57,6 @@
 
 .filters button,
 .more-projects,
-.footer-bottom > a:last-child,
 .footer-links > div a {
   padding: 0.5rem 0;
   background: transparent;
@@ -82,8 +74,7 @@
 .filters button[aria-pressed='true'],
 .filters button:hover,
 .more-projects:hover,
-.footer-links a:hover,
-.footer-bottom a:last-child:hover {
+.footer-links a:hover {
   color: var(--section-ink);
   text-decoration: underline;
   text-underline-offset: 0.35em;
@@ -141,7 +132,7 @@
   text-transform: lowercase;
 }
 
-.card-copy h3 {
+.card-copy h2 {
   margin: 0.45rem 0 0;
   font-family: var(--display-font);
   font-size: clamp(1.75rem, 2.75vw, 3rem);
@@ -447,16 +438,6 @@
   font-size: clamp(1.22rem, 2.25vw, 2.55rem);
   letter-spacing: -0.04em;
   line-height: 1.22;
-}
-
-.footer-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.15rem 0;
-  border-top: 1px solid var(--section-rule);
 }
 
 @media (min-width: 751px) {
