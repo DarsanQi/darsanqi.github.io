@@ -13,6 +13,18 @@ export const projects = [
     action: 'Open Proxy Cat',
   },
   {
+    name: 'Project Alpha',
+    category: 'Hardware',
+    image: 'project-alpha',
+    alt: 'The club-fair app’s mountainous terrain and starry sky beside its handheld ESP32 controller',
+    summary: 'A handheld motion controller for a generative terrain display at a U of T club fair.',
+    tags: ['ESP32', 'Firmware'],
+    detail:
+      'I built ESP32 firmware for the Creative Computing Association’s interactive display. It samples a gyroscope, five buttons, and a potentiometer, then sends the inputs over Wi-Fi so visitors can steer the terrain and change the scene.',
+    url: 'https://github.com/UTCCA/club-fair-display-24',
+    action: 'View source',
+  },
+  {
     name: '8-bit CPU',
     category: 'Hardware',
     image: 'eight-bit',
@@ -33,18 +45,6 @@ export const projects = [
     detail:
       'For a computer organization course, I worked on a flight-path simulator for the Nios II processor on an Altera DE1-SoC. Players adjust launch parameters such as angle, mass, and gravity and see how the rocket’s trajectory changes.',
     url: 'https://github.com/DarsanQi/-nios-orbit',
-    action: 'View source',
-  },
-  {
-    name: 'Project Alpha',
-    category: 'Hardware',
-    image: 'project-alpha',
-    alt: 'Physical controls and circuitry of the Project Alpha wireless controller',
-    summary: 'A handheld motion controller for a generative terrain display at a U of T club fair.',
-    tags: ['ESP32', 'Firmware'],
-    detail:
-      'I built ESP32 firmware for the Creative Computing Association’s interactive display. It samples a gyroscope, five buttons, and a potentiometer, then sends the inputs over Wi-Fi so visitors can steer the terrain and change the scene.',
-    url: 'https://github.com/UTCCA/club-fair-display-24',
     action: 'View source',
   },
   {

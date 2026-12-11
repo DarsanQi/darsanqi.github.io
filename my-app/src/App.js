@@ -1,14 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import ChipDrawing from './ChipDrawing';
+import FloralStudy from './FloralStudy';
 import { projects, industry, university } from './portfolioData';
 import './portfolio.css';
+import './portfolioSections.css';
 
 const publicAssets = process.env.PUBLIC_URL + '/assets/portfolio/';
 const email = 'darsan.qi@mail.utoronto.ca';
 const github = 'https://github.com/DarsanQi';
 const linkedin = 'https://www.linkedin.com/in/darsan-qi/';
 const nav = [
-  ['Projects', 'projects'],
+  ['Work', 'projects'],
   ['Experience', 'experience'],
   ['About', 'about'],
 ];
@@ -21,32 +22,12 @@ const oldPages = {
 };
 
 const iconPaths = {
-  pin: (
-    <>
-      <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
-      <circle cx="12" cy="10" r="2.2" />
-    </>
-  ),
-  grid: (
-    <>
-      <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1" />
-      <rect x="14" y="3.5" width="6.5" height="6.5" rx="1" />
-      <rect x="3.5" y="14" width="6.5" height="6.5" rx="1" />
-      <rect x="14" y="14" width="6.5" height="6.5" rx="1" />
-    </>
-  ),
   mail: (
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m4 7 8 6 8-6" />
     </>
   ),
-  pause: (
-    <>
-      <path d="M8 5v14M16 5v14" strokeWidth="3" />
-    </>
-  ),
-  play: <path d="m8 5 11 7-11 7Z" fill="currentColor" strokeWidth="0" />,
   menu: <path d="M3 7h18M3 12h18M3 17h18" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,
@@ -79,22 +60,13 @@ function Icon({ name, size = 18 }) {
 
 function Mark() {
   return (
-    <svg
-      className="brand-mark"
-      width="31"
-      height="32"
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect width="32" height="32" rx="5" fill="currentColor" />
+    <svg className="brand-mark" width="59" height="32" viewBox="0 0 76 40" aria-hidden="true">
       <path
-        d="m4.5 17 5 0 3.7-9 4.3 16 3.7-9 6.3 0"
-        stroke="#fff"
-        strokeWidth="2.1"
-        strokeLinecap="square"
-        strokeLinejoin="round"
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M9 3h21l9 9-5 14-11 9H0L9 3Zm7 8-5 16h10l6-5 2-7-4-4h-9ZM49 3h21l6 8-6 17-7 5 3 6H55l-2-4H38l-4-8 6-17 9-7Zm3 8-5 4-4 11 2 1h7l-1-5h8l2 3 3-2 4-11-1-1H52Z"
       />
+      <path d="m0 38 25-2-1 3H0Z" fill="#ff3444" />
     </svg>
   );
 }
@@ -123,7 +95,7 @@ function Header() {
           onClick={() => setOpen(false)}
         >
           <Mark />
-          Darsan Qi
+          <span className="brand-caption">Portfolio</span>
         </a>
         <nav
           id="main-nav"
@@ -138,7 +110,7 @@ function Header() {
         </nav>
         <a className="contact-button" href="#contact" onClick={() => setOpen(false)}>
           <Icon name="mail" size={16} />
-          Get in touch
+          Contact
         </a>
         <button
           type="button"
@@ -168,121 +140,39 @@ function useMotion() {
   return [playing, () => setPlaying((value) => !value)];
 }
 
-// Long routed traces sit at the edges of the drafting sheet. Each one carries
-// a short pulse on a different interval, independent of the chip layers.
-const traces = [
-  ['M-20 93H14l27-27h35', 10, -3],
-  ['M-12 105h33l30-30h14', 12, -8],
-  ['M440 463h72l49-49v-35l24-24h35', 13, -6],
-  ['M471 472h48l51-51v-33l24-24h28', 10, -8],
-  ['M766 25h50l34-34h56', 15, -7],
-  ['M1455 108h-116l-48 48h-35', 12, -4],
-  ['M1460 121h-114l-52 52h-36', 10, -7],
-  ['M1450 404h-131l-45-45h-34', 13, -2],
-];
-
-function SignalField() {
-  return (
-    <svg
-      className="signal-field"
-      viewBox="0 0 1440 500"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {traces.map(([route, duration, delay]) => (
-        <g key={route}>
-          <path className="wire" d={route} />
-          <path
-            className="packet"
-            d={route}
-            pathLength="100"
-            style={{ animationDuration: duration + 's', animationDelay: delay + 's' }}
-          />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-function SignalStrip() {
-  return (
-    <div className="signal-strip" aria-hidden="true">
-      <span className="signal-label">CLK</span>
-      <div className="signal-rails">
-        <svg width="100%" height="26">
-          <defs>
-            <pattern id="clock-trace" width="92" height="26" patternUnits="userSpaceOnUse">
-              <path d="M0 19h22V7h23v12h47" fill="none" stroke="currentColor" strokeWidth="1.2" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="26" fill="url(#clock-trace)" />
-        </svg>
-        <span className="signal-scan" />
-      </div>
-      <span className="signal-end">OUT</span>
-    </div>
-  );
-}
-
 function Hero() {
-  const [playing, toggle] = useMotion();
+  const [playing, toggleMotion] = useMotion();
+
   return (
     <section className={'hero' + (playing ? '' : ' paused')} aria-labelledby="intro-title">
-      <SignalField />
+      <div className="hero-mesh" aria-hidden="true" />
       <div className="wrap hero-inner">
         <div className="intro">
-          <p className="eyebrow">
-            <span className="keyline" />
-            Engineering portfolio
+          <p className="intro-kicker">
+            <span aria-hidden="true" />
+            Engineering &amp; creative code
           </p>
-          <h1 id="intro-title">
-            Darsan Qi<span className="orange">.</span>
+          <h1 id="intro-title" aria-label="Darsan Qi">
+            <span>Darsan</span>
+            <span className="name-end">
+              Qi<span className="name-period">.</span>
+              <i className="cut-marks" aria-hidden="true" />
+            </span>
           </h1>
           <p className="intro-copy">
-            I’m a computer engineering student at the University of Toronto. I verify silicon, build
-            embedded systems, and make software for game night.
+            I’m a computer engineering student at the University of Toronto. I build interactive
+            tools, experimental hardware, and software for game night.
           </p>
           <div className="intro-actions">
-            <a className="button primary" href="#projects">
-              <Icon name="grid" size={16} />
-              Explore projects
+            <a className="poster-button" href="#projects">
+              <span>Explore projects</span>
             </a>
-            <a className="text-link" href="#experience">
+            <a className="experience-link" href="#experience">
               View experience
             </a>
           </div>
-          <p className="location">
-            <Icon name="pin" size={15} /> Toronto, Canada
-          </p>
         </div>
-        <figure className="schematic">
-          <div className="draft-marks" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-          <ChipDrawing playing={playing} />
-          <figcaption>
-            <span className="figure-caption">
-              <span className="hatch" aria-hidden="true" />
-              Chip package <span className="caption-slash">/</span> Exploded view
-            </span>
-            <button
-              className="motion"
-              onClick={toggle}
-              type="button"
-              aria-label={playing ? 'Pause motion' : 'Play motion'}
-            >
-              <Icon name={playing ? 'pause' : 'play'} size={13} />
-              {playing ? 'Pause' : 'Play'}
-            </button>
-          </figcaption>
-        </figure>
-      </div>
-      <div className="wrap">
-        <SignalStrip />
+        <FloralStudy playing={playing} toggleMotion={toggleMotion} />
       </div>
     </section>
   );
@@ -359,12 +249,8 @@ function Projects() {
       <div className="wrap">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">
-              <span className="keyline" />
-              Project index
-            </p>
             <h2 id="projects-title">
-              Selected projects<span className="orange">.</span>
+              Selected projects<span className="accent">.</span>
             </h2>
           </div>
           <div className="filters" role="group" aria-label="Filter projects">
@@ -461,12 +347,8 @@ function Experience() {
   return (
     <section id="experience" className="experience block" aria-labelledby="experience-title">
       <div className="wrap">
-        <p className="eyebrow">
-          <span className="keyline" />
-          Work history
-        </p>
         <h2 id="experience-title">
-          Experience<span className="orange">.</span>
+          Experience<span className="accent">.</span>
         </h2>
         <h3 className="list-name">Industry</h3>
         <ExperienceList entries={industry} />
@@ -479,29 +361,30 @@ function Experience() {
 
 function About() {
   return (
-    <section id="about" className="about block" aria-labelledby="about-title">
+    <section
+      id="about"
+      className="about block"
+      aria-labelledby="about-title"
+      style={{
+        '--about-flowers': 'url("' + process.env.PUBLIC_URL + '/assets/portfolio/blossom.webp")',
+      }}
+    >
       <div className="wrap about-grid">
         <div>
-          <p className="eyebrow">
-            <span className="keyline" />
-            About
-          </p>
           <h2 id="about-title">
-            Away from the
-            <br />
-            waveforms<span className="orange">.</span>
+            About me<span className="accent">.</span>
           </h2>
         </div>
         <div className="about-copy">
           <p>
-            I like building things I can test with my hands. That’s led me from wiring an 8-bit CPU
-            on a breadboard to building a wireless controller for a room full of people to play
-            with.
+            I like making things people can play with. For the Creative Computing Association, I
+            built a handheld controller that lets you steer a moving landscape with a tilt of your
+            wrist.
           </p>
           <p>
-            My capstone takes that curiosity inside a neural processor, where I’m checking what
-            happens when four clients try to use the same memory. After hours, there’s usually a
-            game of Magic in the works.
+            Game night led to another project, Proxy Cat, where friends can draft cards and play
+            Magic online. The floral study on this page borrows from TouchDesigner. You can bend the
+            petals with your cursor or redraw the flower as points and contours.
           </p>
           <div className="education">
             <Icon name="book" size={23} />
@@ -526,12 +409,8 @@ function Contact() {
       <div className="wrap">
         <div className="footer-main">
           <div>
-            <p className="eyebrow">
-              <span className="keyline" />
-              Contact
-            </p>
             <h2>
-              Get in touch<span className="orange">.</span>
+              Get in touch<span className="accent">.</span>
             </h2>
           </div>
           <div className="footer-links">
@@ -545,9 +424,8 @@ function Contact() {
           </div>
         </div>
         <div className="footer-bottom">
-          <a href="#top" className="brand">
+          <a href="#top" className="brand" aria-label="Darsan Qi, home">
             <Mark />
-            Darsan Qi
           </a>
           <a href="#top">Back to top</a>
         </div>

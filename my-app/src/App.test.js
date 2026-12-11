@@ -79,6 +79,21 @@ test('opens named project details and restores focus after closing or cancelling
   expect(trigger).toHaveFocus();
 });
 
+test('lets a visitor change the floral operator and displacement', () => {
+  render(<App />);
+  const group = within(screen.getByRole('group', { name: 'Render mode' }));
+  expect(group.getByRole('button', { name: 'Raster' })).toHaveAttribute('aria-pressed', 'true');
+  for (const mode of ['Points', 'Contour', 'Raster']) {
+    fireEvent.click(group.getByRole('button', { name: mode }));
+    expect(group.getByRole('button', { name: mode })).toHaveAttribute('aria-pressed', 'true');
+    expect(group.getAllByRole('button', { pressed: true })).toHaveLength(1);
+  }
+  const strength = screen.getByRole('slider', { name: 'Displacement strength' });
+  fireEvent.change(strength, { target: { value: '82' } });
+  expect(strength).toHaveValue('82');
+  expect(strength).toHaveAttribute('aria-valuetext', '82 percent');
+});
+
 test('pauses and resumes the animation', () => {
   render(<App />);
   const hero = screen.getByRole('region', { name: /darsan qi/i });
