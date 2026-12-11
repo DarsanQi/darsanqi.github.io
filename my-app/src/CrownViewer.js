@@ -83,8 +83,9 @@ export default function CrownViewer() {
 
     function resize() {
       const bounds = viewport.getBoundingClientRect();
-      width = bounds.width;
-      height = bounds.height;
+      // A page transition can magnify the whole stage while this observer runs.
+      width = viewport.clientWidth || bounds.width;
+      height = viewport.clientHeight || bounds.height;
       if (width > 0 && height > 0) {
         setPortrait(isPortraitStage(width, height));
         const ratio = Math.min(window.devicePixelRatio || 1, 2, 3200 / Math.max(width, height));

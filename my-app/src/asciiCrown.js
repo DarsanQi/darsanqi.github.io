@@ -30,9 +30,11 @@ export function decodeCrownMesh(bytes) {
 }
 
 function pose(time, portrait) {
-  const yaw = (10 + time * 12.4 + 4.2 * Math.sin(time * 0.43)) * radians;
-  const pitch = (27 + time * 7.8 + 4 * Math.sin(time * 0.31)) * radians;
-  const roll = (6 + (portrait ? 60 : 0) + time * 5.6 - 3 * Math.sin(time * 0.36)) * radians;
+  const yaw = 10 * radians;
+  const pitch = (27 + 1.25 * Math.sin(time * 0.81) + 0.45 * Math.sin(time * 1.37)) * radians;
+  const roll =
+    (6 + (portrait ? 60 : 0) + 1.55 * Math.sin(time * 0.69) - 0.55 * Math.sin(time * 1.14)) *
+    radians;
   const cy = Math.cos(yaw),
     sy = Math.sin(yaw);
   const cp = Math.cos(pitch),
@@ -160,9 +162,11 @@ export function createAsciiCrown({ positions, normals, indices }) {
     // Four visibility samples per glyph keep thin bevels intact at phone sizes.
     const sampleWidth = columns * 2,
       sampleHeight = rowCount * 2;
+    const heave = scale * (0.036 * Math.sin(seconds * 0.94) + 0.012 * Math.sin(seconds * 0.53));
+    const originY = rowCount - (2 * heave) / cellHeight;
     for (let i = 0; i < vertices.length; i += 3) {
       vertices[i] = columns + ((vertices[i] - centerX) * 2 * scale) / cellWidth;
-      vertices[i + 1] = rowCount - ((vertices[i + 1] - centerY) * 2 * scale) / cellHeight;
+      vertices[i + 1] = originY - ((vertices[i + 1] - centerY) * 2 * scale) / cellHeight;
     }
     const count = sampleWidth * sampleHeight;
     if (!samples || samples.length !== count) {

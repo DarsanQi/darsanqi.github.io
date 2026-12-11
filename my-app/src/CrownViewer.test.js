@@ -13,13 +13,43 @@ test.each([
 ])('draws a changing ASCII projection of the crown at %i × %i', (width, height) => {
   const frame = createAsciiCrown(decodeCrownMesh(bytes));
   const opening = frame(width, height, 0).rows.join('\n');
-  const rotated = frame(width, height, 5).rows.join('\n');
+  const later = frame(width, height, 5).rows.join('\n');
   const ink = opening.replace(/\s/g, '');
   expect(ink).toMatch(/^[!-~]+$/);
   expect(new Set(ink).size).toBeGreaterThan(2);
-  // The outline changes as the model turns.
-  expect(rotated.replace(/\S/g, '#')).not.toEqual(opening.replace(/\S/g, '#'));
+  expect(later.replace(/\S/g, '#')).not.toEqual(opening.replace(/\S/g, '#'));
+  const changingGlyphs = [...opening].filter(
+    (character, index) => /\S/.test(character) && /\S/.test(later[index]) && character !== later[index],
+  );
+  expect(changingGlyphs.length).toBeGreaterThan(ink.length / 4);
   expect(frame(width, height, 0).rows.join('\n')).toEqual(opening);
+});
+
+test.each([
+  [960, 600],
+  [295, 844],
+])('bobs vertically while keeping the hooks facing the viewer at %i × %i', (width, height) => {
+  const frame = createAsciiCrown(decodeCrownMesh(bytes));
+  const opening = frame(width, height).rows;
+  const centers = [];
+  for (const seconds of [0, 1.6, 4.8, 10, 17, 24.5, 42, 71]) {
+    const { rows } = frame(width, height, seconds);
+    const top = rows.findIndex((row) => row.trim());
+    const occupied = rows.filter((row) => row.trim());
+    centers.push(top + occupied.length / 2);
+    let shared = 0, ink = 0;
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] === ' ') continue;
+        ink++;
+        if (opening[y][x] !== ' ') shared++;
+      }
+    });
+    expect(shared / ink).toBeGreaterThan(0.65);
+  }
+  const travel = Math.max(...centers) - Math.min(...centers);
+  expect(travel).toBeGreaterThan(1);
+  expect(travel).toBeLessThan(opening.length * 0.1);
 });
 
 test('frames the crown vertically beside the menu on a narrow phone', () => {

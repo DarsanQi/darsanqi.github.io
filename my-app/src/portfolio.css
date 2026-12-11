@@ -69,11 +69,32 @@ a {
   height: 100dvh;
   overflow: hidden;
 }
+.landing {
+  grid-template-columns: clamp(18rem, 31vw, 34rem) minmax(0, 1fr);
+}
 .sidebar {
   align-self: center;
   min-width: 0;
   padding-left: max(clamp(1.5rem, 4.4vw, 5.75rem), env(safe-area-inset-left));
   z-index: 1;
+}
+.home-bio {
+  max-width: 33ch;
+  padding-right: 1.5rem;
+  margin-bottom: clamp(1.1rem, 3.2vh, 2rem);
+}
+.home-bio h1 {
+  margin-bottom: 0.85rem;
+  font: 500 clamp(1.45rem, 2.2vw, 2.35rem)/1.1 var(--display-font);
+  letter-spacing: -0.065em;
+}
+.home-bio p {
+  color: #414141;
+  font: 400 clamp(0.89rem, 1.03vw, 1.06rem)/1.5 var(--display-font);
+  letter-spacing: -0.012em;
+}
+.home-bio p + p {
+  margin-top: 0.65em;
 }
 .section-nav {
   display: flex;
@@ -113,9 +134,6 @@ a {
   font-size: 0.78rem;
   color: #515151;
 }
-.home-link span {
-  font-size: 1rem;
-}
 .page-content {
   min-width: 0;
   min-height: 0;
@@ -127,11 +145,19 @@ a {
   margin-inline: auto;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px) and (orientation: portrait) {
   .landing {
     grid-template-columns: clamp(5.85rem, 21vw, 8.5rem) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
   }
   .landing .sidebar {
+    display: contents;
+  }
+  .landing .section-nav {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    z-index: 1;
     padding-left: max(0.8rem, env(safe-area-inset-left));
   }
   .landing .section-nav a {
@@ -139,7 +165,50 @@ a {
     font-size: 0.8125rem;
   }
   .landing .crown-stage {
+    grid-column: 2;
+    grid-row: 1;
     padding: 0 max(2px, env(safe-area-inset-right)) 0 0;
+  }
+  .home-bio {
+    align-self: end;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: 53ch;
+    padding: 0 max(1.25rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom))
+      max(1.25rem, env(safe-area-inset-left));
+    margin: 0;
+    z-index: 1;
+  }
+  .home-bio h1 {
+    margin-bottom: 0.5rem;
+    font-size: 1.4rem;
+  }
+  .home-bio p {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .landing {
+    grid-template-columns: minmax(15rem, 38vw) minmax(0, 1fr);
+  }
+  .landing .sidebar {
+    padding-left: 1.1rem;
+  }
+  .home-bio {
+    margin-bottom: 0.4rem;
+    padding-right: 0.5rem;
+  }
+  .home-bio h1 {
+    font-size: 1.2rem;
+    margin-bottom: 0.4rem;
+  }
+  .home-bio p {
+    font-size: 0.75rem;
+    line-height: 1.28;
+  }
+  .landing .section-nav a {
+    min-height: 30px;
   }
 }
 @media (max-width: 850px) {
